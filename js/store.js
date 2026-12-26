@@ -84,6 +84,8 @@ function isoDate(value, fallback) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return fallback;
   const parsed = Date.parse(`${value}T00:00:00Z`);
   if (Number.isNaN(parsed)) return fallback;
+  // Reject dates the calendar rolls over, such as 31 February.
+  if (new Date(parsed).toISOString().slice(0, 10) !== value) return fallback;
   return value;
 }
 

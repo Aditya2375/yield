@@ -5,13 +5,15 @@ import { todayISO, countdown, shortDate } from './format.js';
 import { buildPlan } from './optimizer.js';
 import { termProjection, dayIndex } from './model.js';
 import { loadState, saveState, clearState, exampleState, freshState, exportJSON, importJSON } from './store.js';
-import { renderHome } from './views/home.js';
+import { renderHome, animateHero } from './views/home.js';
 import { renderPlan } from './views/plan.js';
 import { renderCourse } from './views/course.js';
 import { renderModel } from './views/model.js';
 import { renderData } from './views/data.js';
 
 const TODAY = todayISO();
+const STILL = new URLSearchParams(window.location.search).has('still');
+if (STILL) document.documentElement.classList.add('is-still');
 
 const state = {
   term: null,
@@ -191,6 +193,7 @@ function render() {
     ),
   );
   document.title = `${state.term.term.name} · Yield`;
+  if (state.route.name === 'home' && !STILL) requestAnimationFrame(() => animateHero(document));
 }
 
 window.addEventListener('hashchange', () => {

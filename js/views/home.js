@@ -2,22 +2,29 @@
 
 import { h } from '../dom.js';
 import { countdown, hours as fmtHours, pct, marks, shortDate, addDays, clamp } from '../format.js';
-import { nextAction } from '../optimizer.js';
-import { gradeFor } from '../model.js';
+
+import { BANDS, blockContribution, gradeFor } from '../model.js';
 
 export function renderHome({ state, actions, today }) {
   const { term, projection, plan } = state;
-  const next = nextAction(term, plan.blocks, today);
   const courseById = new Map(term.courses.map((c) => [c.id, c]));
+  const start = startBlock({ state, today });
   const first = projection.courses
     .filter((c) => c.examDay >= 0)
     .sort((a, b) => a.examDay - b.examDay)[0];
 
   const section = h('section', { class: 'home' });
 
-  section.appendChild(hero({ state, projection, first, actions }));
-  if (next && courseById.has(next.courseId)) {
-    section.appendChild(tonight({ next, course: courseById.get(next.courseId), actions, today }));
+  section.appendChild(hero({ state, projection, first, actions, today }));
+  if (start && courseById.has(start.courseId)) {
+    section.appendChild(
+      tonight({
+        start,
+        course: courseById.get(start.courseId),
+        projected: projection.courses.find((c) => c.id === start.courseId),
+        actions,
+      }),
+    );
   }
   section.appendChild(ledger({ projection, actions, today }));
 
@@ -34,7 +41,7 @@ export function renderHome({ state, actions, today }) {
   return section;
 }
 
-function hero({ state, projection, first, actions }) {
+function hero({ state, projection, first, actions, today }) {
   const { term, plan } = state;
   const settings = term.settings;
   const delta = projection.percent - projection.baselinePercent;
@@ -87,7 +94,7 @@ function hero({ state, projection, first, actions }) {
       h('span', { class: 'muted' }, `Doing nothing: ${pct(projection.baselinePercent)}. `),
       h('span', { class: 'muted' }, `GPA ${projection.gpa.toFixed(2)} against ${projection.baselineGpa.toFixed(2)}.`),
     ),
-    meter({ projection }),
+    ladder({ projection }),
     h(
       'div',
       { class: 'hero-controls' },
@@ -124,30 +131,57 @@ function hero({ state, projection, first, actions }) {
   );
 }
 
-function meter({ projection }) {
+function ladder({ projection }) {
+  const bands = [...BANDS].sort((a, b) => a.min - b.min);
   const value = clamp(projection.percent, 0, 100);
   const base = clamp(projection.baselinePercent, 0, 100);
+  const active = gradeFor(projection.percent).grade;
   return h(
     'div',
-    { class: 'meter', role: 'img', 'aria-label': `Projected ${pct(projection.percent)}, baseline ${pct(projection.baselinePercent)}` },
-    h('div', { class: 'meter-track' },
-      h('div', { class: 'meter-fill', style: { width: `${value}%` } }),
-      h('div', { class: 'meter-base', style: { left: `${base}%` } }),
-    ),
+    { class: 'ladder', role: 'img', 'aria-label': `Projected ${pct(projection.percent)} (${active}); today's standing ${pct(projection.baselinePercent)}` },
     h(
       'div',
-      { class: 'meter-scale' },
-      [0, 25, 50, 75, 100].map((tick) => h('span', { class: `meter-tick${tick === 0 ? ' is-first' : ''}` }, `${tick}`)),
+      { class: 'ladder-bands' },
+      bands.map((band, index) => {
+        const next = bands[index + 1];
+        const width = (next ? next.min : 100) - band.min;
+        return h(
+          'span',
+          {
+            class: `ladder-band${band.grade === active ? ' is-active' : ''}`,
+            style: { width: `${width}%` },
+          },
+          width >= 9 ? h('span', { class: 'ladder-band-label' }, band.grade) : null,
+        );
+      }),
     ),
+    h('span', { class: 'ladder-marker', style: { left: `${value}%` } },
+      h('span', { class: 'ladder-marker-value' }, pct(value)),
+    ),
+    h('span', { class: 'ladder-base', style: { left: `${base}%` }, title: `Today: ${pct(base)}` }),
   );
 }
 
-function tonight({ next, course, actions, today }) {
-  const topic = course.topics.find((t) => t.id === next.topicId);
+function startBlock({ state, today }) {
+  const { term, plan } = state;
+  const blocks = plan.blocks || [];
+  if (!blocks.length) return null;
+  const firstDay = Math.min(...blocks.map((b) => b.day));
+  const todayBlocks = blocks.filter((b) => b.day === firstDay);
+  let best = null;
+  for (const block of todayBlocks) {
+    const gain = blockContribution(term, blocks, today, block);
+    if (!best || gain > best.gain) best = { ...block, gain };
+  }
+  return best ? { ...best, when: firstDay } : null;
+}
+
+function tonight({ start, course, projected, actions }) {
+  const topic = course.topics.find((t) => t.id === start.topicId);
   return h(
     'section',
     { class: 'tonight' },
-    h('p', { class: 'eyebrow' }, 'Best next hour'),
+    h('p', { class: 'eyebrow' }, start.when === 0 ? 'First block today' : `First block in ${start.when} days`),
     h(
       'div',
       { class: 'tonight-body' },
@@ -159,8 +193,8 @@ function tonight({ next, course, actions, today }) {
         h(
           'p',
           { class: 'tonight-why' },
-          `Worth about ${marks(next.gain)} marks in ${course.code} for one hour now. `,
-          `Paper in ${countdown(next.examDay)}.`,
+          `${fmtHours(start.hours)} today, worth about ${Math.abs(start.gain).toFixed(1)} marks in ${course.code}. `,
+          projected ? `Paper in ${countdown(projected.examDay)}.` : ''
         ),
       ),
       h(
@@ -284,4 +318,27 @@ function gradeOf(percent) {
 
 function countTopics(term) {
   return term.courses.reduce((sum, c) => sum + c.topics.length, 0);
+}
+
+
+function countUp(node, target) {
+  if (!node || !(target > 0)) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+  const duration = 900;
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    node.textContent = (target * eased).toFixed(1);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+export function animateHero(root) {
+  const node = root.querySelector('.hero-number-value');
+  if (!node) return;
+  const value = Number.parseFloat(node.getAttribute('data-count') || '0');
+  countUp(node, value);
 }
