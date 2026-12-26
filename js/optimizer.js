@@ -68,16 +68,23 @@ export function buildPlan(state, todayISO, options = {}) {
   const maxTopics = Math.max(1, settings.maxBlocksPerDay);
   const maxPerTopicDay = Math.max(unit, settings.maxHoursPerTopicPerDay);
 
+  const started = Date.now();
+  const budget = Number.isFinite(options.budgetMs) ? options.budgetMs : 180;
   let guard = 0;
   const limit = options.maxUnits || 4000;
   for (;;) {
     if (guard >= limit) break;
+    // A very large imported term must not freeze the tab: stop spending
+    // once the budget is gone and keep the plan built so far.
+    if ((guard & 15) === 15 && Date.now() - started > budget) break;
     let best = null;
     for (const target of targets) {
       const current = recallOf(target, settings);
       if (current >= 0.999) continue;
       const perDay = dayUsage(target.sessions);
-      for (let day = 0; day < target.examDay && day < horizon; day += 1) {
+      const window = Number.isFinite(options.windowDays) ? options.windowDays : 21;
+      const firstDay = Math.max(0, target.examDay - window);
+      for (let day = firstDay; day < target.examDay && day < horizon; day += 1) {
         if (used[day] + unit > capacity[day] + 1e-9) continue;
         if ((perDay.get(day) || 0) + unit > maxPerTopicDay + 1e-9) continue;
         if (usedTopics[day].size >= maxTopics && !usedTopics[day].has(target.key)) continue;
@@ -99,8 +106,9 @@ export function buildPlan(state, todayISO, options = {}) {
     guard += 1;
   }
 
-  if (options.improve !== false) {
-    improve(targets, settings, used, usedTopics, capacity, horizon, maxTopics, maxPerTopicDay, unit);
+  const spent = Date.now() - started;
+  if (options.improve !== false && spent < budget && blocks4(targets) <= 200) {
+    improve(targets, settings, used, usedTopics, capacity, horizon, maxTopics, maxPerTopicDay, unit, budget - spent);
   }
 
   const blocks = [];
@@ -135,18 +143,25 @@ function totalValue(targets, settings) {
  * Keeps only moves that raise the projected total, so it can never make a
  * plan worse than the greedy result.
  */
-function improve(targets, settings, used, usedTopics, capacity, horizon, maxTopics, maxPerTopicDay, unit) {
+function blocks4(targets) {
+  return targets.reduce((sum, t) => sum + t.sessions.length, 0);
+}
+
+function improve(targets, settings, used, usedTopics, capacity, horizon, maxTopics, maxPerTopicDay, unit, budgetMs = 60) {
+  const started = Date.now();
   const moves = [];
   for (const target of targets) for (const s of target.sessions) moves.push({ target, day: s.day });
   for (let pass = 0; pass < 2; pass += 1) {
+    if (Date.now() - started > budgetMs) break;
     let changed = false;
     for (const move of moves) {
+      if (Date.now() - started > budgetMs) break;
       const { target } = move;
       const from = move.day;
       const base = totalValue(targets, settings);
       const before = recallOf(target, settings);
       let best = null;
-      for (let day = 0; day < target.examDay && day < horizon; day += 1) {
+      for (let day = Math.max(0, target.examDay - 21); day < target.examDay && day < horizon; day += 1) {
         if (day === from) continue;
         if (used[day] + unit > capacity[day] + 1e-9) continue;
         if (usedTopics[day].size >= maxTopics && !usedTopics[day].has(target.key)) continue;
