@@ -1,0 +1,13 @@
+{
+  "name": "Yield — study planner",
+  "short_name": "Yield",
+  "description": "Works out what each topic is worth on the paper, then places your study hours where they add the most marks.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#F4F0E6",
+  "theme_color": "#F4F0E6",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
