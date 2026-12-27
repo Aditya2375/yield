@@ -174,6 +174,7 @@ function settingsRow({ course, actions }) {
       type: 'date',
       onCommit: (value) => update({ examDate: value }),
     }),
+    removeCourse({ course, actions }),
   );
 }
 

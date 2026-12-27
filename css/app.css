@@ -983,8 +983,12 @@ input {
 .settings {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: 22px;
   padding: 20px 0 4px;
+}
+.settings .button-danger {
+  margin-left: auto;
 }
 .field {
   display: grid;
@@ -1097,6 +1101,7 @@ input {
 .topic-cell-now {
   display: grid;
   gap: 5px;
+  min-width: 0;
 }
 .topic-now {
   font-family: var(--mono);
@@ -1149,8 +1154,9 @@ input {
 
 .course-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 24px;
+  gap: 16px 24px;
   margin-top: 22px;
 }
 
@@ -1375,6 +1381,22 @@ input {
 
 /* ---------- narrow ---------- */
 
+@media (max-width: 1240px) {
+  .topics-head,
+  .topic-row {
+    grid-template-columns: minmax(160px, 2fr) 50px minmax(184px, 1.5fr) 112px 88px 24px;
+    gap: 8px;
+  }
+  .topics-head span:nth-child(6),
+  .topic-cell-gain {
+    display: none;
+  }
+  .confidence-btn {
+    padding: 5px 5px;
+    font-size: 8.5px;
+  }
+}
+
 @media (max-width: 900px) {
   .masthead {
     flex-wrap: wrap;
@@ -1449,19 +1471,6 @@ input {
   }
   .block-gain {
     display: none;
-  }
-  .topics-head {
-    display: none;
-  }
-  .topic-row {
-    grid-template-columns: 1fr auto;
-    gap: 10px;
-  }
-  .topic-cell-name {
-    grid-column: 1 / -1;
-  }
-  .topic-cell-confidence {
-    grid-column: 1 / -1;
   }
   .field-input.is-wide {
     min-width: 0;
