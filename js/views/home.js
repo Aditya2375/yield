@@ -354,16 +354,21 @@ function countTopics(term) {
 }
 
 
-function countUp(node, target) {
-  if (!node || !(target > 0)) return;
+let shown = null;
+
+function countUp(node, from, target) {
+  if (!node) return;
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) return;
-  const duration = 900;
+  if (reduced) {
+    node.textContent = target.toFixed(1);
+    return;
+  }
+  const duration = 700;
   const start = performance.now();
   const step = (now) => {
     const t = Math.min(1, (now - start) / duration);
     const eased = 1 - Math.pow(1 - t, 3);
-    node.textContent = (target * eased).toFixed(1);
+    node.textContent = (from + (target - from) * eased).toFixed(1);
     if (t < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -373,5 +378,7 @@ export function animateHero(root) {
   const node = root.querySelector('.hero-number-value');
   if (!node) return;
   const value = Number.parseFloat(node.getAttribute('data-count') || '0');
-  countUp(node, value);
+  const from = shown === null ? 0 : shown;
+  shown = value;
+  countUp(node, from, value);
 }
