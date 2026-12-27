@@ -28,16 +28,31 @@ instead of vibes. That is the feature the demo hangs on.
 Projected 77.4% (A, GPA 8.21) against 40.1% doing nothing, on 66 hours of planned
 study across 18 days.
 
+## Done since the first build
+
+- Design pass: grade ladder, first-block card, intro standfirst, count-up,
+  reduced-motion, `?still` capture mode.
+- Attacker round part one: calendar-rollover dates rejected; planner time budget
+  (6.1 s freeze at maximum import size, now 307 ms); markup never rendered as
+  HTML (static guard test); storage failures surfaced to the user; focus kept
+  across saves (verified in a browser harness).
+- Completion tracking: "Done" on a block logs the hours into the topic's offset,
+  so the projection moves and the plan re-forms.
+- Add and remove courses, rename the term, 1240px topic-table layout.
+- Offline shell (service worker, skipped on localhost), README with screenshots,
+  `docs/term.png` and `docs/plan.png`, `SUBMISSION.md` draft with the Devpost
+  body and the video beats.
+- 40 tests green.
+
 ## Next
 
-1. Design pass: it works and reads cleanly, but it is not yet flagship. Needs a
-   stronger spine (term rail), finer typography, motion with weight, and a
-   distinctive hero moment.
-2. Past-paper module: paste text, split questions, match to topics by keywords,
-   show frequency and marks, let the user correct matches, feed weights.
-3. Completion tracking: tick a block done, recompute, show drift from plan.
-4. Critic and attacker passes; then a second, independent completeness critic.
-5. PWA (offline), README, screenshots, live link.
-6. Publish: public repo `yield` on Aditya2375, MIT OR Apache-2.0, GitHub Pages.
-7. Demo video (2–3 min, "College division" at the start), Devpost write-up,
-   workshop takeaways (7 × 3 bonus points).
+1. Publish: device flow, create `Aditya2375/yield`, push, enable Pages, verify the
+   live URL. Blocked once on a device approval; the first code expired unused, so
+   start a fresh one and ask main immediately.
+2. Demo video: `tools/record-demo.py` drives Chrome over CDP and assembles frames
+   with ffmpeg. Working, but Page.startScreencast only emits frames when the page
+   changes, so a static page yields ~14 frames in 10 s. Switch to a
+   `Page.captureScreenshot` loop at ~15 fps for even timing, then script the full
+   demo (term, plan, course, Done).
+3. Devpost write-up from `SUBMISSION.md`, workshop takeaways last.
+4. Past-paper weighting only if the base is clean and there is room.
