@@ -51,6 +51,11 @@ function hero({ state, projection, first, actions, today }) {
     'section',
     { class: 'hero' },
     h(
+      'p',
+      { class: 'hero-intro' },
+      'Yield works out what each topic is worth on the paper, then places your study hours where they add the most marks.',
+    ),
+    h(
       'div',
       { class: 'hero-head' },
       h(

@@ -318,6 +318,16 @@ input {
   animation: rise 520ms var(--ease) both;
 }
 
+.hero-intro {
+  margin: 0 0 26px;
+  max-width: 62ch;
+  font-family: var(--serif);
+  font-size: clamp(19px, 2.1vw, 23px);
+  font-style: italic;
+  line-height: 1.28;
+  color: var(--ink-2);
+}
+
 .hero-eyebrow {
   display: flex;
   flex-wrap: wrap;
@@ -1469,7 +1479,17 @@ input {
   .hero-eyebrow-sep {
     display: none;
   }
-  .hero-eyebrow {
+  .hero-intro {
+  margin: 0 0 26px;
+  max-width: 62ch;
+  font-family: var(--serif);
+  font-size: clamp(19px, 2.1vw, 23px);
+  font-style: italic;
+  line-height: 1.28;
+  color: var(--ink-2);
+}
+
+.hero-eyebrow {
     gap: 4px 10px;
   }
   .hero-eyebrow-text:last-child {
