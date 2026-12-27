@@ -69,14 +69,18 @@ export function buildPlan(state, todayISO, options = {}) {
   const maxPerTopicDay = Math.max(unit, settings.maxHoursPerTopicPerDay);
 
   const started = Date.now();
-  const budget = Number.isFinite(options.budgetMs) ? options.budgetMs : 600;
+  const hardStop = Number.isFinite(options.budgetMs) ? options.budgetMs : 3000;
+  const maxEvals = Number.isFinite(options.maxEvals) ? options.maxEvals : 900000;
+  let evals = 0;
   let guard = 0;
   const limit = options.maxUnits || 4000;
   for (;;) {
     if (guard >= limit) break;
-    // A very large imported term must not freeze the tab: stop spending
-    // once the budget is gone and keep the plan built so far.
-    if ((guard & 15) === 15 && Date.now() - started > budget) break;
+    // A very large imported term must not freeze the tab. The work counter is
+    // the real limit so a busy machine plans as well as an idle one; the clock
+    // is only a last-resort stop.
+    if (evals > maxEvals) break;
+    if ((guard & 7) === 7 && Date.now() - started > hardStop) break;
     let best = null;
     for (const target of targets) {
       const current = recallOf(target, settings);
@@ -88,6 +92,7 @@ export function buildPlan(state, todayISO, options = {}) {
         if (used[day] + unit > capacity[day] + 1e-9) continue;
         if ((perDay.get(day) || 0) + unit > maxPerTopicDay + 1e-9) continue;
         if (usedTopics[day].size >= maxTopics && !usedTopics[day].has(target.key)) continue;
+        evals += 1;
         const next = recallAtExam(
           target.topic,
           [...target.sessions, { day, hours: unit }],
@@ -106,9 +111,8 @@ export function buildPlan(state, todayISO, options = {}) {
     guard += 1;
   }
 
-  const spent = Date.now() - started;
-  if (options.improve !== false && spent < budget && blocks4(targets) <= 200) {
-    improve(targets, settings, used, usedTopics, capacity, horizon, maxTopics, maxPerTopicDay, unit, budget - spent);
+  if (options.improve !== false && evals < maxEvals && blocks4(targets) <= 200) {
+    improve(targets, settings, used, usedTopics, capacity, horizon, maxTopics, maxPerTopicDay, unit, 400);
   }
 
   const blocks = [];

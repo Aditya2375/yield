@@ -116,3 +116,12 @@ test('a plan can be recomputed quickly enough for a slider', () => {
   const ms = Number(process.hrtime.bigint() - start) / 1e6;
   assert.ok(ms < 1500, `took ${ms.toFixed(0)}ms`);
 });
+
+test('a work budget bounds the plan without breaking it', () => {
+  const s = state();
+  const full = buildPlan(s, TODAY);
+  const small = buildPlan(s, TODAY, { maxEvals: 800 });
+  assert.ok(small.blocks.length < full.blocks.length);
+  assert.ok(small.blocks.length > 0);
+  assert.ok(small.totalGain <= full.totalGain + 1e-9);
+});

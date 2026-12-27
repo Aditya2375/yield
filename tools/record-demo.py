@@ -193,17 +193,53 @@ def main():
         capture.start()
         time.sleep(1.0)
 
-        page.glide(720, 760, 720, 430, steps=24, pause=0.018)
-        time.sleep(1.8)
-        page.scroll(340, pause=1.4)
-        page.scroll(-170, pause=1.2)
-        page.click_selector('.nav a[href="#/plan"]', settle=1.8)
-        page.glide(700, 480, 700, 600, steps=16, pause=0.02)
-        page.scroll(280, pause=1.5)
-        page.click_selector('.nav a[href="#/"]', settle=1.6)
+        capture = SteadyCapture(page, frame_dir, fps=12.0)
+        capture.start()
+
+        # 1. The term, and what it says.
+        time.sleep(1.5)
+        page.glide(300, 300, 900, 330, steps=30, pause=0.02)
+        time.sleep(3.0)
+        page.glide(900, 330, 760, 430, steps=16, pause=0.02)
+        time.sleep(2.5)
+
+        # 2. Down to the ledger, then into a course.
+        page.scroll(360, pause=1.6)
+        time.sleep(2.5)
+        page.glide(500, 500, 620, 560, steps=14, pause=0.02)
+        time.sleep(1.5)
         page.click_selector('.ledger-row', settle=1.8)
-        page.scroll(220, pause=1.4)
+        time.sleep(2.5)
+        page.scroll(240, pause=1.4)
+        time.sleep(2.0)
+
+        # 3. Change two confidence ratings; the projection moves.
+        page.click_selector('.topic-row:nth-of-type(2) .confidence-btn:nth-child(4)', settle=1.2)
+        time.sleep(2.5)
+        page.click_selector('.topic-row:nth-of-type(3) .confidence-btn:nth-child(3)', settle=1.2)
+        time.sleep(2.5)
+        page.scroll(-240, pause=1.2)
+        time.sleep(1.5)
+
+        # 4. The plan.
+        page.click_selector('.nav a[href="#/plan"]', settle=2.0)
+        time.sleep(2.5)
+        page.scroll(420, pause=1.6)
+        time.sleep(2.5)
+        page.scroll(420, pause=1.6)
+        time.sleep(2.0)
+
+        # 5. Log a block and watch the plan re-form.
+        page.scroll(-840, pause=1.4)
         time.sleep(1.2)
+        page.click_selector('.block-done', settle=1.6)
+        time.sleep(2.5)
+
+        # 6. Back to the term for the closing number.
+        page.click_selector('.nav a[href="#/"]', settle=1.8)
+        time.sleep(2.0)
+        page.scroll(180, pause=1.2)
+        time.sleep(3.0)
 
         capture.running = False
         capture.join(timeout=2)
