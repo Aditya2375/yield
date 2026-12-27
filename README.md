@@ -68,7 +68,7 @@ tests/              node:test suites
 
 ## Built for Cosmo Hacks 2026
 
-Theme: Tech for Student Life. Built inside the event window (19 December 2026 to
+Theme: Tech for Student & Community Life. Built inside the event window (19 December 2026 to
 18 January 2027).
 
 AI disclosure, as the event rules require: this project was built with the help
