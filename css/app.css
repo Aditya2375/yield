@@ -836,7 +836,7 @@ input {
 
 .block {
   display: grid;
-  grid-template-columns: 58px 1fr auto auto;
+  grid-template-columns: 58px 1fr auto auto auto;
   align-items: center;
   gap: 16px;
   padding: 12px 16px;
@@ -885,6 +885,25 @@ input {
   color: var(--green);
   min-width: 74px;
   text-align: right;
+}
+.block-done {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--rule-2);
+  border-radius: 2px;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+}
+.block-done:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--paper-2);
 }
 
 .day-rest {
@@ -1407,6 +1426,10 @@ input {
   }
   .block {
     grid-template-columns: 50px 1fr auto;
+  }
+  .block-done {
+    grid-column: 2 / -1;
+    justify-self: end;
   }
   .block-topic {
     white-space: normal;

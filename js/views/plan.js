@@ -2,7 +2,7 @@
 
 import { h } from '../dom.js';
 import { addDays, countdown, hours as fmtHours, marks, shortDate } from '../format.js';
-import { blockContribution } from '../model.js';
+import { applyStudy, blockContribution, initialRecall, tauOf } from '../model.js';
 
 export function renderPlan({ state, actions, today }) {
   const { term, plan, projection } = state;
@@ -91,7 +91,7 @@ export function renderPlan({ state, actions, today }) {
             ? blocks
                 .slice()
                 .sort((a, b) => b.hours - a.hours)
-                .map((block) => blockRow({ block, course: courseById.get(block.courseId), state, today }))
+                .map((block) => blockRow({ block, course: courseById.get(block.courseId), state, actions, today }))
             : exams.length
               ? null
               : h('p', { class: 'day-rest' }, 'Nothing scheduled.'),
@@ -104,21 +104,43 @@ export function renderPlan({ state, actions, today }) {
   return section;
 }
 
-function blockRow({ block, course, state, today }) {
+function blockRow({ block, course, state, actions, today }) {
   if (!course) return null;
   const topic = course.topics.find((t) => t.id === block.topicId);
   const gain = blockContribution(state.term, state.plan.blocks, today, block);
   return h(
-    'a',
-    { class: 'block', href: `#/course/${encodeURIComponent(course.id)}` },
+    'div',
+    { class: 'block' },
     h('span', { class: 'block-code' }, course.code),
     h(
-      'span',
-      { class: 'block-main' },
+      'a',
+      { class: 'block-main', href: `#/course/${encodeURIComponent(course.id)}` },
       h('span', { class: 'block-topic' }, topic ? topic.name : block.topicId),
       h('span', { class: 'block-course' }, course.name),
     ),
     h('span', { class: 'block-hours' }, fmtHours(block.hours)),
     h('span', { class: 'block-gain' }, `${marks(gain, 1)} marks`),
+    block.day === 0 && topic
+      ? h(
+          'button',
+          {
+            class: 'block-done',
+            type: 'button',
+            onClick: () => {
+              const current = initialRecall(topic);
+              const next = applyStudy(current, block.hours, tauOf(topic));
+              actions.commit(
+                (term) => {
+                  const target = term.courses.find((c) => c.id === course.id);
+                  const row = target.topics.find((t) => t.id === topic.id);
+                  row.offset = Math.min(1, (Number(row.offset) || 0) + (next - current));
+                },
+                { message: `Logged ${fmtHours(block.hours)} on ${topic.name}.` },
+              );
+            },
+          },
+          'Done',
+        )
+      : null,
   );
 }

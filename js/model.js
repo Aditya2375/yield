@@ -45,6 +45,12 @@ export function confidenceScore(value) {
   return row ? row.score : CONFIDENCE[0].score;
 }
 
+/** Where the topic stands today: the confidence rating plus anything already studied. */
+export function initialRecall(topic) {
+  const extra = Number(topic.offset) || 0;
+  return Math.min(1, Math.max(0, confidenceScore(topic.confidence) + extra));
+}
+
 /** Hours of work that move a topic 63% of the remaining way to full marks. */
 export function tauOf(topic) {
   const hours = Number(topic.hoursToMaster);
@@ -90,7 +96,7 @@ export function normalizeSessions(sessions) {
  * Study raises recall with diminishing returns; every night costs a slice.
  */
 export function recallAtExam(topic, sessions, examDay, settings = DEFAULT_SETTINGS) {
-  let durable = confidenceScore(topic.confidence);
+  let durable = initialRecall(topic);
   let fragile = 0;
   if (!(examDay > 0)) return durable;
   const tau = tauOf(topic);

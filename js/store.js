@@ -138,6 +138,7 @@ export function sanitizeState(raw, todayISO) {
         weight: number(t.weight, 10, 0, 1000),
         confidence: integer(t.confidence, 0, 0, 4),
         hoursToMaster: number(t.hoursToMaster, 4, 0.5, 80),
+        offset: number(t.offset, 0, 0, 1),
         keywords: Array.isArray(t.keywords)
           ? t.keywords.slice(0, 12).map((k) => text(k, '', 40)).filter(Boolean)
           : [],

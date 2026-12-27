@@ -7,6 +7,7 @@ import {
   dayIndex,
   gradeFor,
   marginalHour,
+  initialRecall,
   recallAtExam,
   termProjection,
   dailyDecay,
@@ -219,4 +220,22 @@ test('sanitizeState keeps ids unique inside a course', () => {
   );
   const ids = cleaned.courses[0].topics.map((t) => t.id);
   assert.equal(new Set(ids).size, ids.length);
+});
+
+test('study already done shows up in where the topic stands today', () => {
+  const t = topic({ confidence: 1, offset: 0.2 });
+  assert.ok(initialRecall(t) > 0.25);
+  assert.equal(initialRecall(topic({ confidence: 4, offset: 5 })), 1);
+  assert.equal(initialRecall(topic({ confidence: 0, offset: -3 })), 0);
+});
+
+test('logging a block raises the projection without touching the plan maths', () => {
+  const base = { settings: {}, courses: [course({ topics: [topic({ confidence: 1, weight: 100 })] })] };
+  const before = termProjection(base, [], TODAY).percent;
+  const studied = {
+    settings: {},
+    courses: [course({ topics: [topic({ confidence: 1, weight: 100, offset: 0.25 })] })],
+  };
+  const after = termProjection(studied, [], TODAY).percent;
+  assert.ok(after > before + 1);
 });
