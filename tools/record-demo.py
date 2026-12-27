@@ -38,6 +38,33 @@ def wait_for(url, timeout=25):
     raise RuntimeError(f"nothing answering at {url}")
 
 
+class SteadyCapture(threading.Thread):
+    """Grabs a screenshot on a fixed cadence; screencast alone stalls on a static page."""
+
+    def __init__(self, page, frame_dir, fps=10.0):
+        super().__init__(daemon=True)
+        self.page = page
+        self.frame_dir = frame_dir
+        self.interval = 1.0 / fps
+        self.running = True
+        self.frames = []
+
+    def run(self):
+        while self.running:
+            started = time.time()
+            try:
+                result = self.page.send("Page.captureScreenshot", format="png", fromSurface=True)
+                data = result.get("data")
+                if data:
+                    path = os.path.join(self.frame_dir, f"frame-{len(self.frames):05d}.png")
+                    with open(path, "wb") as handle:
+                        handle.write(base64.b64decode(data))
+                    self.frames.append((started, path))
+            except Exception:
+                return
+            time.sleep(max(0.0, self.interval - (time.time() - started)))
+
+
 class Page:
     """A CDP connection with a reader thread, so events and replies both flow."""
 
@@ -161,8 +188,9 @@ def main():
         page.send("Page.enable")
         page.send("Runtime.enable")
         page.navigate(BASE + "#/")
-        page.send("Page.startScreencast", format="png", maxWidth=WIDTH, maxHeight=HEIGHT, everyNthFrame=1)
         started = time.time()
+        capture = SteadyCapture(page, frame_dir, fps=10.0)
+        capture.start()
         time.sleep(1.0)
 
         page.glide(720, 760, 720, 430, steps=24, pause=0.018)
@@ -177,9 +205,9 @@ def main():
         page.scroll(220, pause=1.4)
         time.sleep(1.2)
 
-        page.send("Page.stopScreencast")
-        time.sleep(0.3)
-        assemble(page.frames, out, time.time() - started)
+        capture.running = False
+        capture.join(timeout=2)
+        assemble(capture.frames, out, time.time() - started)
     finally:
         if chrome.poll() is None:
             chrome.terminate()

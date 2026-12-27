@@ -69,7 +69,7 @@ export function buildPlan(state, todayISO, options = {}) {
   const maxPerTopicDay = Math.max(unit, settings.maxHoursPerTopicPerDay);
 
   const started = Date.now();
-  const budget = Number.isFinite(options.budgetMs) ? options.budgetMs : 180;
+  const budget = Number.isFinite(options.budgetMs) ? options.budgetMs : 600;
   let guard = 0;
   const limit = options.maxUnits || 4000;
   for (;;) {

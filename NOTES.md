@@ -50,9 +50,11 @@ study across 18 days.
    live URL. Blocked once on a device approval; the first code expired unused, so
    start a fresh one and ask main immediately.
 2. Demo video: `tools/record-demo.py` drives Chrome over CDP and assembles frames
-   with ffmpeg. Working, but Page.startScreencast only emits frames when the page
-   changes, so a static page yields ~14 frames in 10 s. Switch to a
-   `Page.captureScreenshot` loop at ~15 fps for even timing, then script the full
-   demo (term, plan, course, Done).
+   with ffmpeg. A steady `Page.captureScreenshot` thread now yields ~8 fps and a
+   real clip; screencast alone stalled on a static page. Script the full demo
+   (term, plan, course, Done), then record the voiceover.
+   Note: the planner's time budget is wall-clock, so under heavy CPU load (the
+   recorder competes for the main thread) the plan comes back thin. Raised to
+   600 ms; a work-based budget would be sturdier.
 3. Devpost write-up from `SUBMISSION.md`, workshop takeaways last.
 4. Past-paper weighting only if the base is clean and there is room.
