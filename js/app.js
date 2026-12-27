@@ -213,5 +213,12 @@ state.term = loadState(TODAY);
 recompute();
 render();
 
+// Offline shell, only where a service worker can exist.
+if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'localhost') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((error) => console.warn('Offline shell unavailable.', error));
+  });
+}
+
 // Exposed for the browser console and for smoke tests.
 window.yieldApp = { state, actions, recompute };

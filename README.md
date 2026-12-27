@@ -2,6 +2,8 @@
 
 A study planner that spends your hours where they earn marks.
 
+![The term view: a projected mark, the grade ladder, and the first block for today](docs/term.png)
+
 Most study tools give you a list. A list does not tell you which item is worth
 the next hour. Yield works out what each topic is worth on the paper, projects
 the mark you will walk into the exam with, and places your study time on the
@@ -63,6 +65,16 @@ js/seed.js          the worked example
 js/views/           term, plan, course, how-it-works, data
 tests/              node:test suites
 ```
+
+## Built for Cosmo Hacks 2026
+
+Theme: Tech for Student Life. Built inside the event window (19 December 2026 to
+18 January 2027).
+
+AI disclosure, as the event rules require: this project was built with the help
+of an AI coding assistant (Claude), used for drafting code, reviewing it and
+arguing about the model. Every part has been read, tested and can be explained
+by the author.
 
 ## Licence
 
