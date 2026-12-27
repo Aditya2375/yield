@@ -200,7 +200,7 @@ function tonight({ start, course, projected, actions }) {
         h(
           'p',
           { class: 'tonight-why' },
-          `${fmtHours(start.hours)} today, worth about ${Math.abs(start.gain).toFixed(1)} marks in ${course.code}. `,
+          `${fmtHours(start.hours)} today, worth about ${Math.abs(start.gain).toFixed(1)} points in ${course.code}. `,
           projected ? `Paper in ${countdown(projected.examDay)}.` : ''
         ),
       ),

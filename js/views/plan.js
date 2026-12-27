@@ -119,7 +119,7 @@ function blockRow({ block, course, state, actions, today }) {
       h('span', { class: 'block-course' }, course.name),
     ),
     h('span', { class: 'block-hours' }, fmtHours(block.hours)),
-    h('span', { class: 'block-gain' }, `${marks(gain, 1)} marks`),
+    h('span', { class: 'block-gain' }, `${marks(gain, 1)} pts`),
     block.day === 0 && topic
       ? h(
           'button',
