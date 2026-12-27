@@ -42,7 +42,7 @@ not work, because the app uses ES modules.
 npm test
 ```
 
-Twenty-eight tests cover the model (decay, diminishing returns, grade bands,
+Forty tests cover the model (decay, diminishing returns, grade bands,
 weighted projections), the planner (capacity, ordering, determinism), and the
 import sanitiser.
 

@@ -33,7 +33,7 @@ export function renderPlan({ state, actions, today }) {
         h(
           'p',
           { class: 'view-sub' },
-          `${fmtHours(totalHours)} across ${plan.horizon} days, ending with the last paper. Half-hour blocks, no more than ${term.settings.maxBlocksPerDay} subjects a day.`,
+          `${fmtHours(totalHours)} across ${plan.horizon} days, ending with the last paper. Planned in half hours, no more than ${term.settings.maxBlocksPerDay} subjects a day.`,
         ),
       ),
       h(

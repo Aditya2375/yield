@@ -53,7 +53,7 @@ export function renderModel({ state, actions }) {
         ),
       ]),
       block('4', 'The planner', [
-        'It works in half-hour units. At each step it asks every topic, on every free day before that topic’s paper, one question: what would this half hour add to the projected total? It takes the best answer, then asks again. It stops when the best remaining half hour is worth less than 0.015 term marks, when the day is full, or when the last paper is written. A short second pass tries to move each block to a better day and keeps only moves that raise the total.',
+        'It works in half-hour units. At each step it asks every topic, on every free day before that topic’s paper, one question: what would this half hour add to the projected total? It takes the best answer, then asks again. It stops when the next half hour adds almost nothing, when the day is full, or when the last paper is written. A short second pass tries to move each block to a better day and keeps only moves that raise the total.',
         h(
           'div',
           { class: 'inline-control' },
