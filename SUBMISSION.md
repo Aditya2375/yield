@@ -16,7 +16,7 @@ backend, no third-party services.
 **Live demo:** https://aditya2375.github.io/yield/  
 **Demo video:** https://aditya2375.github.io/yield/docs/yield-demo.mp4 (2:06, 1280x720, captioned, no voiceover)
 
-**Repo:** https://github.com/Aditya2375/yield (once published)
+**Repo:** https://github.com/Aditya2375/yield
 
 ## The story (Devpost body)
 
@@ -59,7 +59,7 @@ marks, under constraints: hours per day, subjects per day, hours per topic per
 day, and nothing scheduled after that topic's paper. A second pass tries to move
 each block to a better day and keeps only the moves that raise the total.
 
-Forty tests cover the model, the planner and the import path: decay, diminishing
+Forty-one tests cover the model, the planner and the import path: decay, diminishing
 returns, grade bands, credit-weighted projections, day capacity, determinism, and
 a set of hostile import files.
 
@@ -76,7 +76,7 @@ actually happened.
 ## Video script (2:20 target)
 
 0:00 "Hi, I'm Aditya, and this is Yield. I'm entering the College division."
-0:08 The problem, in numbers: four papers, eighteen days, about sixty hours of
+0:08 The problem, in numbers: four papers, eighteen days, about sixty-four hours of
 study, and no idea which hour is worth the most.
 0:25 The idea: every topic carries marks, every hour buys some of them, and the
 buying gets worse the earlier you spend it.

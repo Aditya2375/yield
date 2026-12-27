@@ -58,3 +58,17 @@ study across 18 days.
    600 ms; a work-based budget would be sturdier.
 3. Devpost write-up from `SUBMISSION.md`, workshop takeaways last.
 4. Past-paper weighting only if the base is clean and there is room.
+
+## Next (from the video run, 27 Dec 15:45)
+
+Video is done and live: https://aditya2375.github.io/yield/docs/yield-demo.mp4 (2:06,
+captioned, no voiceover, division on the title card). Commits beb25bc and 5c5ff7e.
+
+What is left, in order:
+
+1. Devpost write-up. The body is drafted in SUBMISSION.md and is now consistent
+   (41 tests, repo link, sixty-four hours). Turn it into paste-ready text: strip
+   the draft note at the top and the "his to set" note from the division line,
+   keep division and country untouched for him. Check every claim against the
+   live site before it goes in.
+2. Seven workshop takeaways, last and least valuable.
