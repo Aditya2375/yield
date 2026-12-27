@@ -107,6 +107,7 @@ function hero({ state, projection, first, actions, today }) {
           step: 0.5,
           min: 0.5,
           max: 10,
+          focusKey: 'weekday-hours',
           onChange: (value) => actions.commit((t) => { t.settings.weekdayHours = value; }),
         }),
       ),
@@ -119,6 +120,7 @@ function hero({ state, projection, first, actions, today }) {
           step: 0.5,
           min: 0.5,
           max: 12,
+          focusKey: 'weekend-hours',
           onChange: (value) => actions.commit((t) => { t.settings.weekendHours = value; }),
         }),
       ),
@@ -227,7 +229,32 @@ function ledger({ projection, actions, today }) {
       'div',
       { class: 'section-head' },
       h('p', { class: 'eyebrow' }, 'Courses'),
-      h('p', { class: 'section-note' }, 'Sorted by exam date'),
+      h(
+        'span',
+        { class: 'section-tools' },
+        h('p', { class: 'section-note' }, 'Sorted by exam date'),
+        h(
+          'button',
+          {
+            class: 'button button-small',
+            type: 'button',
+            onClick: () => actions.commit((term) => {
+              const n = term.courses.length + 1;
+              const id = `course-${Date.now().toString(36)}`;
+              const date = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+              term.courses.push({
+                id,
+                code: `NEW-${n}`,
+                name: `Course ${n}`,
+                credits: 3,
+                examDate: date,
+                topics: [{ id: `${id}-topic-1`, name: 'First topic', weight: 100, confidence: 2, hoursToMaster: 4, keywords: [] }],
+              });
+            }, { message: 'Course added. Set its paper date.' }),
+          },
+          'Add a course',
+        ),
+      ),
     ),
     h('div', { class: 'ledger-head', 'aria-hidden': 'true' },
       h('span', {}, 'Course'),
@@ -280,7 +307,7 @@ function courseRow(course, actions) {
   );
 }
 
-export function stepper({ value, step, min, max, onChange, label }) {
+export function stepper({ value, step, min, max, onChange, label, focusKey }) {
   const input = h('input', {
     class: 'stepper-input',
     type: 'number',
@@ -290,6 +317,7 @@ export function stepper({ value, step, min, max, onChange, label }) {
     max: String(max),
     step: String(step),
     'aria-label': label || 'Hours',
+    'data-focus': focusKey || null,
   });
   const apply = (next) => {
     const clamped = clamp(Math.round(next / step) * step, min, max);

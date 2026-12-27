@@ -40,9 +40,10 @@ function recompute() {
 function commit(mutator, options = {}) {
   if (mutator) mutator(state.term);
   recompute();
-  saveState(state.term);
+  const saved = saveState(state.term);
   render();
-  if (options.message) flash(options.message);
+  if (!saved) flash('Could not save on this device. Export your term to keep it.');
+  else if (options.message) flash(options.message);
 }
 
 let flashTimer = null;
@@ -171,6 +172,8 @@ function navLink(label, href, active) {
 
 function render() {
   const root = document.getElementById('app');
+  const active = document.activeElement;
+  const focusKey = active && active.getAttribute ? active.getAttribute('data-focus') : null;
   const view = {
     home: () => renderHome({ state, actions, today: TODAY }),
     plan: () => renderPlan({ state, actions, today: TODAY }),
@@ -193,6 +196,10 @@ function render() {
     ),
   );
   document.title = `${state.term.term.name} · Yield`;
+  if (focusKey) {
+    const again = root.querySelector(`[data-focus="${focusKey.replace(/"/g, '\\"')}"]`);
+    if (again) again.focus({ preventScroll: true });
+  }
   if (state.route.name === 'home' && !STILL) requestAnimationFrame(() => animateHero(document));
 }
 

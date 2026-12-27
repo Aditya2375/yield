@@ -22,11 +22,18 @@ export function loadState(todayISO) {
   }
 }
 
+const MAX_STATE_BYTES = 1500000;
+
+/** Returns true when the term reached the device. Never throws. */
 export function saveState(state) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    const payload = JSON.stringify(state);
+    if (payload.length > MAX_STATE_BYTES) return false;
+    localStorage.setItem(KEY, payload);
+    return true;
   } catch (error) {
     console.warn('Could not save the term.', error);
+    return false;
   }
 }
 

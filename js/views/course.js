@@ -85,6 +85,7 @@ export function renderCourse({ state, actions, today, id }) {
     h(
       'div',
       { class: 'course-actions' },
+      removeCourse({ course, actions }),
       h(
         'button',
         {
@@ -115,6 +116,27 @@ export function renderCourse({ state, actions, today, id }) {
   );
 
   return section;
+}
+
+function removeCourse({ course, actions }) {
+  const button = h('button', { class: 'button button-danger', type: 'button' }, 'Remove this course');
+  let armed = false;
+  button.addEventListener('click', () => {
+    if (!armed) {
+      armed = true;
+      button.textContent = 'Remove it and its topics?';
+      setTimeout(() => {
+        armed = false;
+        button.textContent = 'Remove this course';
+      }, 4000);
+      return;
+    }
+    actions.commit((term) => {
+      term.courses = term.courses.filter((c) => c.id !== course.id);
+    }, { message: 'Course removed.' });
+    actions.navigate('#/');
+  });
+  return button;
 }
 
 function settingsRow({ course, actions }) {
@@ -160,6 +182,7 @@ function field({ label, value, type = 'text', min, max, step, onCommit, wide }) 
     class: `field-input${wide ? ' is-wide' : ''}`,
     type,
     value,
+    'data-focus': `field:${label}`,
     min: min === undefined ? null : String(min),
     max: max === undefined ? null : String(max),
     step: step === undefined ? null : String(step),
@@ -180,7 +203,13 @@ function topicRow({ course, topic, projection, actions, state, today }) {
       Object.assign(row, patch);
     });
 
-  const name = h('input', { class: 'topic-name', type: 'text', value: topic.name, 'aria-label': 'Topic name' });
+  const name = h('input', {
+    class: 'topic-name',
+    type: 'text',
+    value: topic.name,
+    'aria-label': 'Topic name',
+    'data-focus': `topic-name:${topic.id}`,
+  });
   name.addEventListener('change', () => update({ name: name.value.slice(0, 120) }));
 
   const weight = h('input', {
@@ -191,6 +220,7 @@ function topicRow({ course, topic, projection, actions, state, today }) {
     step: '1',
     value: String(topic.weight),
     'aria-label': 'Marks on the paper',
+    'data-focus': `topic-weight:${topic.id}`,
   });
   weight.addEventListener('change', () => update({ weight: Math.max(0, Math.min(1000, Number(weight.value) || 0)) }));
 
@@ -200,6 +230,7 @@ function topicRow({ course, topic, projection, actions, state, today }) {
     min: 0.5,
     max: 80,
     label: 'Hours to learn',
+    focusKey: `topic-hours:${topic.id}`,
     onChange: (value) => update({ hoursToMaster: value }),
   });
 

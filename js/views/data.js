@@ -35,10 +35,30 @@ export function renderData({ state, actions }) {
     fileInput.value = '';
   });
 
+  const termInput = h('input', {
+    class: 'field-input is-wide',
+    type: 'text',
+    value: state.term.term.name,
+    'aria-label': 'Term name',
+    'data-focus': 'field:term-name',
+  });
+  termInput.addEventListener('change', () =>
+    actions.commit((term) => {
+      term.term.name = termInput.value.trim().slice(0, 60) || 'My term';
+    }),
+  );
+
   section.appendChild(
     h(
       'div',
       { class: 'data-grid' },
+      h(
+        'div',
+        { class: 'data-card' },
+        h('h2', { class: 'data-title' }, 'Name the term'),
+        h('p', { class: 'data-text' }, 'Shown in the header and saved with the file.'),
+        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Term'), termInput),
+      ),
       h(
         'div',
         { class: 'data-card' },
