@@ -1265,13 +1265,12 @@ input {
 .data-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1px;
-  background: var(--rule);
-  border: 1px solid var(--rule);
+  gap: 16px;
   margin-top: 34px;
 }
 .data-card {
   background: var(--paper-2);
+  border: 1px solid var(--rule);
   padding: 26px 24px;
   display: grid;
   align-content: start;
