@@ -378,7 +378,13 @@ export function animateHero(root) {
   const node = root.querySelector('.hero-number-value');
   if (!node) return;
   const value = Number.parseFloat(node.getAttribute('data-count') || '0');
-  const from = shown === null ? 0 : shown;
+  // First paint shows the real number. Only later changes roll.
+  if (shown === null) {
+    shown = value;
+    node.textContent = value.toFixed(1);
+    return;
+  }
+  const from = shown;
   shown = value;
   countUp(node, from, value);
 }
