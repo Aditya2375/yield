@@ -13,7 +13,8 @@ backend, no third-party services.
 
 **Division:** College/University (his to set, along with country)
 
-**Live demo:** (the Pages link, once published)
+**Live demo:** https://aditya2375.github.io/yield/  
+**Demo video:** https://aditya2375.github.io/yield/docs/yield-demo.mp4 (2:06, 1280x720, captioned, no voiceover)
 
 **Repo:** https://github.com/Aditya2375/yield (once published)
 
